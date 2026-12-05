@@ -39,7 +39,7 @@ struct sgl_animation {
 void sgl_animation_init(sgl_animation_t *anim, sgl_widget_t *widget,
                         sgl_int_t *var, sgl_animation_play_t play,
                         sgl_animation_cb_t cb);
-void sgl_animation_play(sgl_animation_t *anim, sgl_display_t *disp,
+void sgl_animation_play(sgl_display_t *disp, sgl_animation_t *anim,
                         uint16_t duration, uint16_t delay, sgl_int_t start,
                         sgl_int_t end, uint8_t repeat);
 

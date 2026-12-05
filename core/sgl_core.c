@@ -18,7 +18,8 @@
 #define SGL_DIRTY_FLAG_SHIFT       0
 #define SGL_DIRTY_FLAG_MASK        0x03U
 
-void sgl_animation_apply(sgl_animation_t *anim, uint16_t elapsed);
+void sgl_animation_apply(sgl_display_t *disp, sgl_animation_t *anim,
+                         uint16_t elapsed);
 
 static inline void sgl_area_get_intersect(sgl_area_t *area, sgl_int_t left,
                                           sgl_int_t top, sgl_int_t right,
@@ -118,14 +119,14 @@ void sgl_invalidate_area(sgl_display_t *disp, sgl_int_t left, sgl_int_t top,
     sgl_unlock(lock_state);
 }
 
-int sgl_invalidate_widget(sgl_widget_t *widget) {
+int sgl_invalidate_widget(sgl_display_t *disp, sgl_widget_t *widget) {
+    sgl_check_param(disp);
     if (!widget)
         return -1;
     sgl_area_t area = {0};
     if (sgl_widget_get_bounds(widget, &area))
         return -1;
-    sgl_invalidate_area(widget->display, area.left, area.top, area.right,
-                        area.bottom);
+    sgl_invalidate_area(disp, area.left, area.top, area.right, area.bottom);
     return 0;
 }
 
@@ -163,13 +164,12 @@ static int sgl_slice(sgl_display_t *disp, sgl_area_t *dirty_area) {
     return 0;
 }
 
-static void sgl_animation_process(struct sgl_list_head *head,
-                                  uint16_t elapsed) {
+static void sgl_animation_process(sgl_display_t *disp, uint16_t elapsed) {
     struct sgl_list_head *pos;
     struct sgl_list_head *next;
-    sgl_list_for_each_safe(pos, next, head) {
+    sgl_list_for_each_safe(pos, next, &disp->anim_head) {
         sgl_animation_t *anim = sgl_list_entry(pos, sgl_animation_t, node);
-        sgl_animation_apply(anim, elapsed);
+        sgl_animation_apply(disp, anim, elapsed);
     }
 }
 
@@ -208,7 +208,7 @@ int sgl_draw(sgl_display_t *disp, sgl_area_t *flush_area, uint16_t elapsed) {
     sgl_check_param(disp);
     sgl_dirty_t *dirty = &disp->dirty;
     if (dirty->state == SGL_STATE_DIRTY_IDLE) {
-        sgl_animation_process(&disp->anim_head, elapsed);
+        sgl_animation_process(disp, elapsed);
         if (dirty->dirty_count) {
             int lock_state = sgl_lock();
             // full refresh

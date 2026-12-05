@@ -27,33 +27,22 @@ void sgl_widget_class_config(sgl_widget_class_t *cls, sgl_widget_draw_t draw) {
     cls->draw = draw;
 }
 
-static void sgl_widget_set_display(sgl_widget_t *widget, sgl_display_t *disp) {
-    sgl_check_param(widget);
-    sgl_check_param(disp);
-    sgl_widget_t *child;
-    widget->display = disp;
-    sgl_list_for_each_entry(child, sgl_widget_t, &widget->children, sibling) {
-        sgl_widget_set_display(child, disp);
-    }
-}
-
 int sgl_widget_add(sgl_widget_t *widget, sgl_widget_t *parent) {
     sgl_check_param(widget);
     sgl_check_param(parent);
-    if (widget == parent || widget->parent)
+    if (!sgl_list_empty(&widget->sibling) || widget == parent)
         return -1;
     widget->parent = parent;
     sgl_list_add_tail(&widget->sibling, &parent->children);
-    sgl_widget_set_display(widget, parent->display);
     return 0;
 }
 
 int sgl_widget_remove(sgl_widget_t *widget) {
     sgl_check_param(widget);
-    if (!widget->parent)
+    if (sgl_list_empty(&widget->sibling))
         return -1;
     sgl_list_del(&widget->sibling);
-    sgl_widget_set_display(widget, NULL);
+    widget->parent = NULL;
     return 0;
 }
 
@@ -84,31 +73,36 @@ int sgl_widget_get_bounds(sgl_widget_t *widget, sgl_area_t *bounds) {
     return 0;
 }
 
-void sgl_widget_set_coords(sgl_widget_t *widget, sgl_int_t x, sgl_int_t y) {
+void sgl_widget_set_coords(sgl_display_t *disp, sgl_widget_t *widget,
+                           sgl_int_t x, sgl_int_t y) {
+    sgl_check_param(disp);
     sgl_check_param(widget);
-    sgl_invalidate_widget(widget);
+    sgl_invalidate_widget(disp, widget);
     widget->rect.x = x;
     widget->rect.y = y;
-    sgl_invalidate_widget(widget);
+    sgl_invalidate_widget(disp, widget);
 }
 
-void sgl_widget_set_size(sgl_widget_t *widget, sgl_int_t w, sgl_int_t h) {
+void sgl_widget_set_size(sgl_display_t *disp, sgl_widget_t *widget, sgl_int_t w,
+                         sgl_int_t h) {
+    sgl_check_param(disp);
     sgl_check_param(widget);
-    sgl_invalidate_widget(widget);
+    sgl_invalidate_widget(disp, widget);
     if (w < 0)
         w = -w;
     if (h < 0)
         h = -h;
     widget->rect.w = w;
     widget->rect.h = h;
-    sgl_invalidate_widget(widget);
+    sgl_invalidate_widget(disp, widget);
 }
 
-void sgl_widget_set_rect(sgl_widget_t *widget, sgl_int_t x, sgl_int_t y,
-                         sgl_int_t w, sgl_int_t h) {
+void sgl_widget_set_rect(sgl_display_t *disp, sgl_widget_t *widget, sgl_int_t x,
+                         sgl_int_t y, sgl_int_t w, sgl_int_t h) {
+    sgl_check_param(disp);
     sgl_check_param(widget);
     sgl_normalize_rect(&x, &y, &w, &h);
-    sgl_invalidate_widget(widget);
+    sgl_invalidate_widget(disp, widget);
     sgl_set_rect(&widget->rect, x, y, w, h);
-    sgl_invalidate_widget(widget);
+    sgl_invalidate_widget(disp, widget);
 }

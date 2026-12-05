@@ -30,9 +30,10 @@ void sgl_animation_init(sgl_animation_t *anim, sgl_widget_t *widget,
     anim->cb = cb;
 }
 
-void sgl_animation_play(sgl_animation_t *anim, sgl_display_t *disp,
+void sgl_animation_play(sgl_display_t *disp, sgl_animation_t *anim,
                         uint16_t duration, uint16_t delay, sgl_int_t start,
                         sgl_int_t end, uint8_t repeat) {
+    sgl_check_param(disp);
     sgl_check_param(anim);
     anim->duration = duration;
     anim->remaind = duration;
@@ -84,7 +85,8 @@ static int sgl_animation_at(sgl_animation_t *anim, uint16_t *at,
     return 0;
 }
 
-void sgl_animation_apply(sgl_animation_t *anim, uint16_t elapsed) {
+void sgl_animation_apply(sgl_display_t *disp, sgl_animation_t *anim,
+                         uint16_t elapsed) {
     if (elapsed == 0)
         return;
     sgl_int_t pos;
@@ -95,8 +97,8 @@ void sgl_animation_apply(sgl_animation_t *anim, uint16_t elapsed) {
         pos = anim->start + ((anim->target * (int32_t)anim->play(at)) >>
                              SGL_ANIM_PLAY_FRAC_BITS);
     if (*anim->var != pos) {
-        sgl_invalidate_widget(anim->widget);
+        sgl_invalidate_widget(disp, anim->widget);
         *anim->var = pos;
-        sgl_invalidate_widget(anim->widget);
+        sgl_invalidate_widget(disp, anim->widget);
     }
 }

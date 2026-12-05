@@ -92,7 +92,8 @@ int sgl_display_init(sgl_display_t *disp, const sgl_display_config_t *config);
 void sgl_clear_framebuffer(sgl_display_t *disp, uint8_t value);
 void sgl_clear_rect(sgl_display_t *disp, sgl_int_t x, sgl_int_t y, sgl_int_t w,
                     sgl_int_t h, uint8_t value);
-void sgl_clear_widget(const sgl_widget_t *widget, uint8_t value);
+void sgl_clear_widget(sgl_display_t *disp, const sgl_widget_t *widget,
+                      uint8_t value);
 void sgl_set_framebuffer(sgl_display_t *disp, void *buffer);
 uint16_t sgl_get_frame_count(sgl_display_t *disp);
 void sgl_reset_frame_count(sgl_display_t *disp);

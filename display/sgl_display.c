@@ -26,7 +26,6 @@ int sgl_display_init(sgl_display_t *disp, const sgl_display_config_t *config) {
     disp->frame_end = config->frame_end;
     sgl_widget_init(&disp->root, &disp->background, 0, 0, config->hor_res,
                     config->ver_res, NULL);
-    disp->root.display = disp;
     if (sgl_set_pixel_format(disp, config->buffer_size, config->pixel_format))
         return -1;
     disp->anim_head.next = &disp->anim_head;
@@ -107,10 +106,11 @@ void sgl_clear_rect(sgl_display_t *disp, sgl_int_t x, sgl_int_t y, sgl_int_t w,
     }
 }
 
-void sgl_clear_widget(const sgl_widget_t *widget, uint8_t value) {
+void sgl_clear_widget(sgl_display_t *disp, const sgl_widget_t *widget,
+                      uint8_t value) {
+    sgl_check_param(disp);
     sgl_check_param(widget);
-    sgl_clear_rect(widget->display, 0, 0, widget->rect.w, widget->rect.h,
-                   value);
+    sgl_clear_rect(disp, 0, 0, widget->rect.w, widget->rect.h, value);
 }
 
 void sgl_set_framebuffer(sgl_display_t *disp, void *buffer) {
