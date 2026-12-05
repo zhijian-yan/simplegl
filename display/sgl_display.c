@@ -96,13 +96,17 @@ void sgl_clear_rect(sgl_display_t *disp, sgl_int_t x, sgl_int_t y, sgl_int_t w,
         return;
     sgl_buffer_offset(x, y);
     sgl_framebuffer_t *fb = &disp->fb;
-    size_t rect_width_size = w * fb->pixel_size;
-    size_t slice_width_size = fb->slice_width * fb->pixel_size;
-    uint8_t *src = (uint8_t *)fb->buffer;
-    src += x * fb->pixel_size + y * slice_width_size;
-    for (sgl_int_t i = 0; i < h; ++i) {
-        memset(src, value, rect_width_size);
-        src += slice_width_size;
+    if (fb->pixel_shift) {
+        sgl_write_rect(disp, x, y, w, h, value);
+    } else {
+        size_t rect_width_size = w * fb->pixel_size;
+        size_t slice_width_size = fb->slice_width * fb->pixel_size;
+        uint8_t *src = (uint8_t *)fb->buffer;
+        src += x * fb->pixel_size + y * slice_width_size;
+        for (sgl_int_t i = 0; i < h; ++i) {
+            memset(src, value, rect_width_size);
+            src += slice_width_size;
+        }
     }
 }
 
