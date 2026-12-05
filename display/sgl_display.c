@@ -24,11 +24,11 @@ int sgl_display_init(sgl_display_t *disp, const sgl_display_config_t *config) {
     disp->dirty.dirty_cap = config->dirty_cap;
     disp->frame_start = config->frame_start;
     disp->frame_end = config->frame_end;
-    if (sgl_set_pixel_format(disp, config->buffer_size, config->pixel_format))
-        return -1;
     sgl_widget_init(&disp->root, &disp->background, 0, 0, config->hor_res,
                     config->ver_res, NULL);
     disp->root.display = disp;
+    if (sgl_set_pixel_format(disp, config->buffer_size, config->pixel_format))
+        return -1;
     disp->anim_head.next = &disp->anim_head;
     disp->anim_head.prev = &disp->anim_head;
     sgl_set_invalidate_full_screen(disp, config->flag_invalidate_full_screen);
