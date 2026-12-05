@@ -3,6 +3,7 @@
 
 #include "sgl_core.h"
 #include "draw/sgl_common.h"
+#include "sgl_animation.h"
 #include "sgl_list.h"
 #include "sgl_port.h"
 
@@ -16,6 +17,8 @@
 #define SGL_FLAG_DIRTY_FULL_SCREEN 1
 #define SGL_DIRTY_FLAG_SHIFT       0
 #define SGL_DIRTY_FLAG_MASK        0x03U
+
+void sgl_animation_apply(sgl_animation_t *anim, uint16_t elapsed);
 
 static inline void sgl_area_get_intersect(sgl_area_t *area, sgl_int_t left,
                                           sgl_int_t top, sgl_int_t right,
@@ -61,14 +64,6 @@ static inline int sgl_area_set_union(sgl_area_t *area, sgl_int_t left,
     return 1;
 }
 
-static inline void sgl_invalidate_root(sgl_display_t *disp) {
-    sgl_rect_t *root_rect = &disp->root.rect;
-    sgl_set_area(&disp->dirty.dirty_areas[0], root_rect->x, root_rect->y,
-                 root_rect->x + root_rect->w - 1,
-                 root_rect->y + root_rect->h - 1);
-    disp->dirty.dirty_count = 1;
-}
-
 static void sgl_merge_dirty(sgl_dirty_t *dirty) {
     sgl_area_t *areas = dirty->dirty_pending_areas;
     uint8_t count = dirty->pending_count;
@@ -91,6 +86,14 @@ static void sgl_merge_dirty(sgl_dirty_t *dirty) {
         ++merged;
     }
     dirty->pending_count = merged;
+}
+
+static void sgl_invalidate_root(sgl_display_t *disp) {
+    sgl_rect_t *root_rect = &disp->root.rect;
+    sgl_set_area(&disp->dirty.dirty_areas[0], root_rect->x, root_rect->y,
+                 root_rect->x + root_rect->w - 1,
+                 root_rect->y + root_rect->h - 1);
+    disp->dirty.dirty_count = 1;
 }
 
 void sgl_invalidate_area(sgl_display_t *disp, sgl_int_t left, sgl_int_t top,
@@ -116,7 +119,8 @@ void sgl_invalidate_area(sgl_display_t *disp, sgl_int_t left, sgl_int_t top,
 }
 
 void sgl_invalidate_widget(sgl_widget_t *widget) {
-    sgl_check_param(widget);
+    if (!widget)
+        return;
     if (!widget->display)
         return;
     sgl_area_t area = sgl_widget_get_bounds(widget);
@@ -158,6 +162,16 @@ static int sgl_slice(sgl_display_t *disp, sgl_area_t *dirty_area) {
     return 0;
 }
 
+static void sgl_animation_process(struct sgl_list_head *head,
+                                  uint16_t elapsed) {
+    struct sgl_list_head *pos;
+    struct sgl_list_head *next;
+    sgl_list_for_each_safe(pos, next, head) {
+        sgl_animation_t *anim = sgl_list_entry(pos, sgl_animation_t, node);
+        sgl_animation_apply(anim, elapsed);
+    }
+}
+
 static void sgl_draw_process(sgl_display_t *disp, sgl_widget_t *widget,
                              sgl_int_t ox, sgl_int_t oy,
                              const sgl_area_t *parent_bounds) {
@@ -189,10 +203,11 @@ static int sgl_draw_dirty(sgl_display_t *disp, sgl_widget_t *invalidate_widget,
     return ret;
 }
 
-int sgl_draw(sgl_display_t *disp, sgl_area_t *flush_area) {
+int sgl_draw(sgl_display_t *disp, sgl_area_t *flush_area, uint16_t elapsed) {
     sgl_check_param(disp);
     sgl_dirty_t *dirty = &disp->dirty;
     if (dirty->state == SGL_STATE_DIRTY_IDLE) {
+        sgl_animation_process(&disp->anim_head, elapsed);
         if (dirty->dirty_count) {
             int lock_state = sgl_lock();
             // full refresh

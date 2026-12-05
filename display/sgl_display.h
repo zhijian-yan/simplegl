@@ -80,6 +80,7 @@ struct sgl_display {
     sgl_area_t widget_bounds;
     sgl_widget_t root;
     sgl_widget_class_t background;
+    struct sgl_list_head anim_head;
     sgl_write_pixel_t write_pixel;
     sgl_write_pixel_hline_t write_pixel_hline;
     void (*frame_start)(void *user_data);

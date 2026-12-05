@@ -4,6 +4,7 @@
 #ifndef SIMPLEGL_H
 #define SIMPLEGL_H
 
+#include "core/sgl_animation.h"
 #include "core/sgl_core.h"
 #include "display/sgl_color.h"
 #include "draw/sgl_bitmap.h"

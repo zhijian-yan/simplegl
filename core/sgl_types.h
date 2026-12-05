@@ -88,6 +88,7 @@ struct sgl_list_head {
 
 typedef struct sgl_display sgl_display_t;
 typedef struct sgl_widget sgl_widget_t;
+typedef struct sgl_animation sgl_animation_t;
 
 #ifdef __cplusplus
 }

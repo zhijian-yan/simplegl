@@ -10,7 +10,7 @@
 extern "C" {
 #endif
 
-int sgl_draw(sgl_display_t *disp, sgl_area_t *flush_area);
+int sgl_draw(sgl_display_t *disp, sgl_area_t *flush_area, uint16_t elapsed);
 int sgl_set_clip_area(sgl_display_t *disp, sgl_int_t left, sgl_int_t top,
                       sgl_int_t right, sgl_int_t bottom);
 void sgl_restore_clip_area(sgl_display_t *disp);
