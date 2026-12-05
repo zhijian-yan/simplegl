@@ -16,7 +16,7 @@ int sgl_set_clip_area(sgl_display_t *disp, sgl_int_t left, sgl_int_t top,
 void sgl_restore_clip_area(sgl_display_t *disp);
 void sgl_invalidate_area(sgl_display_t *disp, sgl_int_t left, sgl_int_t top,
                          sgl_int_t right, sgl_int_t bottom);
-void sgl_invalidate_widget(sgl_widget_t *widget);
+int sgl_invalidate_widget(sgl_widget_t *widget);
 void sgl_invalidate_display(sgl_display_t *disp);
 void sgl_set_invalidate_full_screen(sgl_display_t *disp, uint8_t enable);
 

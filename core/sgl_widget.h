@@ -38,7 +38,7 @@ void sgl_widget_set_coords(sgl_widget_t *widget, sgl_int_t x, sgl_int_t y);
 void sgl_widget_set_size(sgl_widget_t *widget, sgl_int_t w, sgl_int_t h);
 void sgl_widget_set_rect(sgl_widget_t *widget, sgl_int_t x, sgl_int_t y,
                          sgl_int_t w, sgl_int_t h);
-sgl_area_t sgl_widget_get_bounds(sgl_widget_t *widget);
+int sgl_widget_get_bounds(sgl_widget_t *widget, sgl_area_t *bounds);
 
 #ifdef __cplusplus
 }

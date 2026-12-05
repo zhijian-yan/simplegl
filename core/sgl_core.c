@@ -118,14 +118,15 @@ void sgl_invalidate_area(sgl_display_t *disp, sgl_int_t left, sgl_int_t top,
     sgl_unlock(lock_state);
 }
 
-void sgl_invalidate_widget(sgl_widget_t *widget) {
+int sgl_invalidate_widget(sgl_widget_t *widget) {
     if (!widget)
-        return;
-    if (!widget->display)
-        return;
-    sgl_area_t area = sgl_widget_get_bounds(widget);
+        return -1;
+    sgl_area_t area = {0};
+    if (sgl_widget_get_bounds(widget, &area))
+        return -1;
     sgl_invalidate_area(widget->display, area.left, area.top, area.right,
                         area.bottom);
+    return 0;
 }
 
 void sgl_invalidate_display(sgl_display_t *disp) {

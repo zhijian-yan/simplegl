@@ -28,6 +28,8 @@ void sgl_widget_class_config(sgl_widget_class_t *cls, sgl_widget_draw_t draw) {
 }
 
 static void sgl_widget_set_display(sgl_widget_t *widget, sgl_display_t *disp) {
+    sgl_check_param(widget);
+    sgl_check_param(disp);
     sgl_widget_t *child;
     widget->display = disp;
     sgl_list_for_each_entry(child, sgl_widget_t, &widget->children, sibling) {
@@ -71,13 +73,15 @@ void sgl_widget_get_origin_coords(sgl_widget_t *widget, sgl_int_t *ox,
     *oy = y;
 }
 
-sgl_area_t sgl_widget_get_bounds(sgl_widget_t *widget) {
+int sgl_widget_get_bounds(sgl_widget_t *widget, sgl_area_t *bounds) {
     sgl_check_param(widget);
-    sgl_area_t bounds = {0};
-    sgl_widget_get_origin_coords(widget, &bounds.left, &bounds.top);
-    bounds.right = bounds.left + widget->rect.w - 1;
-    bounds.bottom = bounds.top + widget->rect.h - 1;
-    return bounds;
+    sgl_check_param(bounds);
+    sgl_widget_get_origin_coords(widget, &bounds->left, &bounds->top);
+    bounds->right = bounds->left + widget->rect.w - 1;
+    bounds->bottom = bounds->top + widget->rect.h - 1;
+    if (bounds->left > bounds->right || bounds->top > bounds->bottom)
+        return -1;
+    return 0;
 }
 
 void sgl_widget_set_coords(sgl_widget_t *widget, sgl_int_t x, sgl_int_t y) {
@@ -91,6 +95,10 @@ void sgl_widget_set_coords(sgl_widget_t *widget, sgl_int_t x, sgl_int_t y) {
 void sgl_widget_set_size(sgl_widget_t *widget, sgl_int_t w, sgl_int_t h) {
     sgl_check_param(widget);
     sgl_invalidate_widget(widget);
+    if (w < 0)
+        w = -w;
+    if (h < 0)
+        h = -h;
     widget->rect.w = w;
     widget->rect.h = h;
     sgl_invalidate_widget(widget);
