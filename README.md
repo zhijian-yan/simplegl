@@ -1,2 +1,2 @@
-# sgl
-Simple Graphics Library
+# SGC
+Simple Graphics Core

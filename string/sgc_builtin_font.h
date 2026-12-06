@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2025-2026 Zhijian Yan
 
-#ifndef SGL_BUILTIN_FONT_H
-#define SGL_BUILTIN_FONT_H
+#ifndef SGC_BUILTIN_FONT_H
+#define SGC_BUILTIN_FONT_H
 
-static const uint8_t sgl_builtin_fixedsys_8x16[] = {
+static const uint8_t sgc_builtin_fixedsys_8x16[] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, /*" ",0*/
     0x00, 0x00, 0x70, 0xF8, 0xF8, 0x70, 0x00, 0x00,
