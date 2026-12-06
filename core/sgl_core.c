@@ -89,11 +89,21 @@ static void sgl_merge_dirty(sgl_dirty_t *dirty) {
     dirty->pending_count = merged;
 }
 
+static inline void sgl_dirty_page_align(sgl_area_t *area,
+                                        sgl_int_t pixel_shift) {
+    if (pixel_shift) {
+        sgl_int_t mask = (1U << pixel_shift) - 1U;
+        area->top &= ~mask;
+        area->bottom |= mask;
+    }
+}
+
 static void sgl_invalidate_root(sgl_display_t *disp) {
     sgl_rect_t *root_rect = &disp->root.rect;
     sgl_set_area(&disp->dirty.dirty_areas[0], root_rect->x, root_rect->y,
                  root_rect->x + root_rect->w - 1,
                  root_rect->y + root_rect->h - 1);
+    sgl_dirty_page_align(&disp->dirty.dirty_areas[0], disp->fb.pixel_shift);
     disp->dirty.dirty_count = 1;
 }
 
@@ -105,6 +115,7 @@ void sgl_invalidate_area(sgl_display_t *disp, sgl_int_t left, sgl_int_t top,
     sgl_rect2area(&disp->root.rect, &area);
     if (!sgl_area_set_intersect(&area, left, top, right, bottom))
         return;
+    sgl_dirty_page_align(&area, disp->fb.pixel_shift);
     int lock_state = sgl_lock();
     if (dirty->dirty_count == dirty->dirty_cap)
         dirty->flag_full = 1;
