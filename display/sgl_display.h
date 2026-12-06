@@ -22,8 +22,8 @@ typedef enum {
 typedef struct {
     void *framebuffer;
     size_t buffer_size;
-    sgl_int_t hor_res;
-    sgl_int_t ver_res;
+    size_t hor_res;
+    size_t ver_res;
     void *dirty_areas;
     void *dirty_pending_areas;
     uint8_t dirty_cap;

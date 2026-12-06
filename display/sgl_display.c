@@ -12,11 +12,13 @@ static int sgl_set_pixel_format(sgl_display_t *disp, size_t buffer_size,
 int sgl_display_init(sgl_display_t *disp, const sgl_display_config_t *config) {
     sgl_check_param(disp);
     sgl_check_param(config);
-    sgl_check_param(config->framebuffer);
-    sgl_check_param(config->buffer_size);
-    sgl_check_param(config->dirty_areas);
-    sgl_check_param(config->dirty_pending_areas);
-    sgl_check_param(config->dirty_cap);
+    if (!config->framebuffer || !config->buffer_size)
+        return -1;
+    if (!config->hor_res || !config->ver_res)
+        return -1;
+    if (!config->dirty_areas || !config->dirty_pending_areas ||
+        !config->dirty_cap)
+        return -1;
     memset(disp, 0, sizeof(sgl_display_t));
     disp->fb.buffer = config->framebuffer;
     disp->dirty.dirty_areas = config->dirty_areas;
@@ -24,12 +26,13 @@ int sgl_display_init(sgl_display_t *disp, const sgl_display_config_t *config) {
     disp->dirty.dirty_cap = config->dirty_cap;
     disp->frame_start = config->frame_start;
     disp->frame_end = config->frame_end;
+    disp->user_data = config->user_data;
+    disp->anim_head.next = &disp->anim_head;
+    disp->anim_head.prev = &disp->anim_head;
     sgl_widget_init(&disp->root, &disp->background, 0, 0, config->hor_res,
                     config->ver_res, NULL);
     if (sgl_set_pixel_format(disp, config->buffer_size, config->pixel_format))
         return -1;
-    disp->anim_head.next = &disp->anim_head;
-    disp->anim_head.prev = &disp->anim_head;
     sgl_set_invalidate_full_screen(disp, config->flag_invalidate_full_screen);
     sgl_invalidate_area(disp, 0, 0, config->hor_res - 1, config->ver_res - 1);
     return 0;
@@ -71,6 +74,8 @@ static int sgl_set_pixel_format(sgl_display_t *disp, size_t buffer_size,
             disp->write_pixel = sgl_write_pixel_32bpp;
             disp->write_pixel_hline = sgl_write_pixel_hline_32bpp;
             break;
+        default:
+            return -1;
     }
     pixel_num = buffer_size / pixel_size;
     if (pixel_num < disp->root.rect.w)
