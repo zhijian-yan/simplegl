@@ -4,7 +4,7 @@
 #ifndef SGL_STRING_H
 #define SGL_STRING_H
 
-#include "display/sgl_display.h"
+#include "core/sgl_types.h"
 
 #ifdef __cplusplus
 extern "C" {

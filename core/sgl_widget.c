@@ -2,8 +2,8 @@
 // Copyright (c) 2025-2026 Zhijian Yan
 
 #include "sgl_widget.h"
-#include "core/sgl_core.h"
 #include "draw/sgl_common.h"
+#include "sgl_core.h"
 #include "sgl_list.h"
 
 #define sgl_widget_walk_to_root(widget, parent) \

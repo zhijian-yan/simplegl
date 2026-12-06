@@ -5,8 +5,6 @@
 #include "sgl_core.h"
 #include "sgl_list.h"
 
-#include <stdbool.h>
-
 #define SGL_ANIM_FLAG_SHIFT 0
 
 #define sgl_animation_flag_get(param, flag) \
